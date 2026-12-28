@@ -6,8 +6,9 @@ const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.crea
 const blank = () => ({ name: '', text: '', pix: '' });
 let rows = [];
 
-const fromHash = () => {
-  const people = decode(location.hash.slice(1));
+const shortId = () => location.pathname.match(/^\/r\/([\w-]{8})$/)?.[1];
+
+const fill = (people) => {
   rows = people.map((p) => ({ name: p.name, pix: p.pix, text: p.paid ? (p.paid / 100).toFixed(2).replace('.', ',') : '' }));
   while (rows.length < 2) rows.push(blank());
 };
@@ -34,13 +35,13 @@ function renderRows() {
 }
 
 let summary = '';
-function update() {
+function update(save = true) {
   const list = people();
   const out = $('result');
   summary = '';
   $('share').disabled = true;
   if (list.some((p) => p.paid === null)) return out.replaceChildren(el('p', { className: 'error', textContent: 'Tem um valor que eu não entendi. Use algo como 25,90.' }));
-  history.replaceState(null, '', list.length ? '#' + encode(list) : location.pathname);
+  if (save) history.replaceState(null, '', list.length ? '/#' + encode(list) : '/');
   if (list.length < 2) return out.replaceChildren();
   const { total, shares, transfers } = settle(list);
   if (!total) return out.replaceChildren();
@@ -63,15 +64,52 @@ function update() {
     }) : [el('p', { textContent: 'Ninguém deve nada.' })]));
 }
 
-async function copy(text, button) {
+// Aceita texto ou promessa: o Safari só libera a área de transferência dentro do clique.
+async function copy(source, button) {
   const label = button.textContent;
-  try { await navigator.clipboard.writeText(text); button.textContent = 'Copiado!'; }
-  catch { prompt('Copie o texto:', text); }
+  const text = Promise.resolve(source);
+  try {
+    if (window.ClipboardItem) await navigator.clipboard.write([new ClipboardItem({ 'text/plain': text.then((t) => new Blob([t], { type: 'text/plain' })) })]);
+    else await navigator.clipboard.writeText(await text);
+    button.textContent = 'Copiado!';
+  } catch { prompt('Copie o texto:', await text); }
   setTimeout(() => { button.textContent = label; }, 1500);
 }
 
+const links = new Map();
+/** Link curto; se o banco falhar, cai no link longo, que funciona sozinho. */
+async function link(list) {
+  const state = encode(list);
+  if (!links.has(state)) {
+    try {
+      const res = await fetch('/api/split', { method: 'POST', body: JSON.stringify({ people: list }), signal: AbortSignal.timeout(4000) });
+      if (!res.ok) throw new Error(res.status);
+      links.set(state, `${location.origin}/r/${(await res.json()).id}`);
+    } catch { return `${location.origin}/#${state}`; }
+  }
+  return links.get(state);
+}
+
+async function start() {
+  const id = shortId();
+  let people = decode(location.hash.slice(1));
+  let missing = false;
+  if (id) {
+    const res = await fetch(`/api/split?id=${id}`).catch(() => null);
+    if (res?.ok) people = (await res.json()).people;
+    else missing = true;
+  }
+  fill(people);
+  renderRows();
+  update(false);
+  if (missing) $('result').replaceChildren(el('p', { className: 'error', textContent: 'Esse link não existe mais. Links curtos duram 90 dias.' }));
+}
+
 $('add').onclick = () => { rows.push(blank()); renderRows(); $('people').lastChild.firstChild.focus(); };
-$('share').onclick = () => copy(`${summary}\n\n${location.href}`, $('share'));
+$('share').onclick = () => {
+  const text = summary;
+  copy(link(people()).then((url) => `${text}\n\n${url}`), $('share'));
+};
 $('reset').onclick = () => { rows = [blank(), blank()]; renderRows(); update(); };
-addEventListener('hashchange', () => { fromHash(); renderRows(); update(); });
-fromHash(); renderRows(); update();
+addEventListener('hashchange', start);
+start();
