@@ -1,0 +1,13 @@
+:root { --bg:#faf9f6; --card:#fff; --ink:#16161a; --mut:#63636e; --line:#e4e2dc; --acc:#e4572e; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --bg:#111114; --card:#1a1a1f; --ink:#f0efea; --mut:#9d9da8; --line:#2c2c33; --acc:#ff7a50; } }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 34rem; padding: 1.25rem; background: var(--bg); color: var(--ink); font: 1rem/1.5 system-ui, sans-serif; }
+h1 { margin: 0 0 .25rem; } h2 { font-size: 1.05rem; margin-top: 2rem; }
+.mut { color: var(--mut); } .small { font-size: .85rem; } .error { color: var(--acc); }
+.row { display: grid; grid-template-columns: 1fr 8rem auto; gap: .5rem; margin-bottom: 1rem; }
+.pix { grid-column: 1 / 3; font-size: .85rem; }
+input, button { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: .55rem .75rem; min-width: 0; }
+button { cursor: pointer; } button:disabled { opacity: .4; cursor: default; }
+.main { background: var(--ink); color: var(--bg); }
+.card { display: flex; justify-content: space-between; align-items: center; gap: .75rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .75rem 1rem; margin-bottom: .5rem; }
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.5rem; }

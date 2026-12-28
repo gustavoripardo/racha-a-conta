@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Racha a conta</title>
+  <meta name="description" content="Quem deve quanto para quem, com o menor número de Pix.">
+  <meta property="og:title" content="Racha a conta">
+  <meta property="og:description" content="Quem deve quanto para quem, com o menor número de Pix.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍖</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <h1>Racha a conta</h1>
+  <p class="mut">Coloca quem estava e quanto cada um pagou. Quem não pagou nada entra com o valor vazio.</p>
+  <div id="people"></div>
+  <button id="add" type="button">+ pessoa</button>
+  <section id="result" aria-live="polite"></section>
+  <div class="actions">
+    <button id="share" type="button" class="main">Copiar para o grupo</button>
+    <button id="reset" type="button">Começar de novo</button>
+  </div>
+  <p class="mut small">Sem cadastro. Os dados ficam só no link, inclusive as chaves Pix: mande apenas para quem pode ver.</p>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
